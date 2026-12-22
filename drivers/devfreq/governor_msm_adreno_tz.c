@@ -38,10 +38,12 @@ static DEFINE_SPINLOCK(tz_lock);
 #define MAX_TZ_VERSION		0
 
 /*
- * CEILING is 50msec, larger than any standard
- * frame length, but less than the idle timer.
+ * CEILING is 8msec: within the 10msec sampling window this lets a
+ * GPU that is busy for more than ~80% of the sample jump straight
+ * to the highest power level instead of ramping up over several
+ * TrustZone DCVS updates.
  */
-#define CEILING			50000
+#define CEILING			8000
 #define TZ_RESET_ID		0x3
 #define TZ_UPDATE_ID		0x4
 #define TZ_INIT_ID		0x6

@@ -753,7 +753,12 @@ int kgsl_pwrscale_init(struct device *dev, const char *governor)
 	} else
 		data->bus.num = 0;
 
-	pwrscale->devfreq_wq = create_freezable_workqueue("kgsl_devfreq_wq");
+	/*
+	 * Run devfreq updates on a high-priority unbound workqueue so GPU
+	 * frequency transitions are not delayed behind normal-priority work.
+	 */
+	pwrscale->devfreq_wq = alloc_workqueue("kgsl_devfreq_wq",
+			WQ_HIGHPRI | WQ_FREEZABLE | WQ_UNBOUND | WQ_MEM_RECLAIM, 1);
 	if (!pwrscale->devfreq_wq) {
 		dev_err(device->dev, "Failed to allocate kgsl devfreq workqueue\n");
 		device->pwrscale.enabled = false;
