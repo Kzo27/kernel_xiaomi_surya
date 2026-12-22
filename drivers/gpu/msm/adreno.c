@@ -136,7 +136,7 @@ static unsigned int adreno_ft_regs_default[] = {
 };
 
 /* Nice level for the higher priority GPU start thread */
-int adreno_wake_nice = -7;
+int adreno_wake_nice = -20;
 
 /**
  * adreno_readreg64() - Read a 64bit register by getting its offset from the
