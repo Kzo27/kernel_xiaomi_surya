@@ -60,8 +60,12 @@ void cass_cpu_util(struct cass_cpu_cand *c, int this_cpu, bool sync)
 	if (sync && c->cpu == this_cpu && !rt_task(current))
 		c->util -= min(c->util, task_util(current));
 
-	/* Get the utilization of everything other than CFS tasks */
-	c->hard_util = cpu_util_rt(rq) + cpu_util_dl(rq) + cpu_util_irq(rq);
+	/*
+	 * Get the utilization of everything other than CFS tasks. This 4.14
+	 * kernel only tracks RT utilization (no DL/IRQ utilization tracking),
+	 * and cpu_util_rt() takes a CPU number rather than an rq pointer.
+	 */
+	c->hard_util = cpu_util_rt(c->cpu);
 
 	/*
 	 * Account for lost capacity due to time spent in RT/DL tasks and IRQs.
